@@ -2,7 +2,6 @@ package net.replaceitem.mazeworld.screen.widget;
 
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 public class IntegerSliderWidget extends AbstractSliderButton {
@@ -43,7 +42,7 @@ public class IntegerSliderWidget extends AbstractSliderButton {
     }
 
     protected double valueToSlider(int value, double min, double max) {
-        return Mth.clamp(((double)value-min)/(max-min), min, max);
+        return Math.clamp(((double)value-min)/(max-min), min, max);
     }
 
     public int getIntegerValue() {

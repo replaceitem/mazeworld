@@ -42,13 +42,12 @@ import java.util.concurrent.Executor;
 
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelMixin extends Level implements ServerLevelAccess {
-    protected ServerLevelMixin(WritableLevelData properties, ResourceKey<Level> registryRef, RegistryAccess registryManager, Holder<DimensionType> dimensionEntry, boolean isClient, boolean debugWorld, long seed, int maxChainedNeighborUpdates) {
-        super(properties, registryRef, registryManager, dimensionEntry, isClient, debugWorld, seed, maxChainedNeighborUpdates);
-    }
-
     @Unique @Nullable
     private InfiniteWallCollisionView mazeCollisionView;
 
+    protected ServerLevelMixin(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, boolean isClientSide, int maxChainedNeighborUpdates) {
+        super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, maxChainedNeighborUpdates);
+    }
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void storeInfiniteMaze(
@@ -58,8 +57,6 @@ public abstract class ServerLevelMixin extends Level implements ServerLevelAcces
             ServerLevelData levelData,
             ResourceKey<Level> dimension,
             LevelStem levelStem,
-            boolean isDebug,
-            long biomeZoomSeed,
             List<CustomSpawner> customSpawners,
             boolean tickTime,
             CallbackInfo ci

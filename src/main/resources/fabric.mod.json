@@ -27,8 +27,8 @@
     ],
     "accessWidener": "mazeworld.accesswidener",
     "depends": {
-        "minecraft": ">=26.3",
-        "fabricloader": ">=0.18.4",
+        "minecraft": ">=26.4",
+        "fabricloader": ">=0.20.1",
         "java": ">=25"
     },
     "custom": {

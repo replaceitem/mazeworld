@@ -27,7 +27,7 @@ public class CreateWorldScreenWorldTabMixin {
     private void addMazeConfigurationButton(CreateWorldScreen parent, CallbackInfo ci, @Local GridLayout.RowHelper helper) {
         helper.addChild(CycleButton.onOffBuilder(false).create(
                 Component.translatable("selectWorld.mazeworld.generateMaze"),
-                (button, value) -> ((WorldCreationUIStateAccess) this$0.getUiState()).getMazeworldState().setGenerateMaze(value)
+                (_, value) -> ((WorldCreationUIStateAccess) this$0.getUiState()).getMazeworldState().setGenerateMaze(value)
         ));
         var customizeMazeButton = helper.addChild(Button.builder(
                 Component.translatable("selectWorld.mazeworld.customizeMaze"),

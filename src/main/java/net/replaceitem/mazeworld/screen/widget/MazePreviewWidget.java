@@ -2,13 +2,14 @@ package net.replaceitem.mazeworld.screen.widget;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -19,13 +20,15 @@ import net.replaceitem.mazeworld.config.MazeGeneratorConfig;
 import net.replaceitem.mazeworld.MazeWorld;
 import org.jspecify.annotations.Nullable;
 
-public class MazePreviewWidget extends AbstractWidget {
-    public static final Identifier ID = MazeWorld.id("preview_texture");
+import java.util.UUID;
+
+public class MazePreviewWidget extends AbstractWidget implements AutoCloseable {
     public static final int DEFAULT_WALL_COLOR = 0xFF000000;
 
     private final NativeImage image;
-    private final DynamicTexture texture;
+    @Nullable private TextureResources texture;
     private final TextureManager textureManager;
+    private final Identifier textureLocation;
     @Nullable
     private MazeGeneratorConfig config = null;
     private double vx, vy;
@@ -34,8 +37,8 @@ public class MazePreviewWidget extends AbstractWidget {
     public MazePreviewWidget(int x, int y, int w, int h, TextureManager textureManager) {
         super(x, y, w, h, Component.empty());
         this.textureManager = textureManager;
-        this.texture = new DynamicTexture("Mazeworld Preview" ,w, h, false);
-        this.image = texture.getPixels();
+        this.textureLocation = MazeWorld.id("maze-preview/" + UUID.randomUUID());
+        this.image = new NativeImage(w, h, true);
     }
 
     public void updateConfig(@Nullable MazeGeneratorConfig config) {
@@ -59,17 +62,32 @@ public class MazePreviewWidget extends AbstractWidget {
                 image.setPixel(pixelX, pixelY, blockChecker.isBlockAt(blockX, 0, blockZ) ? wallColor : backgroundColor);
             }
         }
-        this.texture.upload();
-        this.textureManager.register(ID, this.texture);
+        this.upload();
+    }
+
+    private void upload() {
+        if(this.texture != null) this.texture.close();
+        this.texture = TextureResources.from2dImage(() -> "Mazeworld preview " + this.textureLocation, this.image);
+        this.textureManager.registerProvider(this.textureLocation, new ExternalTextureProvider(this.texture));
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void close() {
+        this.image.close();
+        this.textureManager.release(this.textureLocation);
+        if(this.texture != null) {
+            this.texture.close();
+            this.texture = null;
+        }
+    }
+
+    @Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         if(this.needsRender) {
             preRender();
             this.needsRender = false;
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, ID, getX(), getY(), 0.0F, 0.0F, getWidth(), getHeight(), getWidth(), getHeight());
+        graphics.blit(GuiPipeline.TEXTURED, this.textureLocation, getX(), getY(), 0.0F, 0.0F, getWidth(), getHeight(), getWidth(), getHeight());
     }
     
     @Override
